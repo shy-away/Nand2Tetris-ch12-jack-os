@@ -10,11 +10,33 @@
  *  using calls to OS functions in this class.
  */
 class Math {
-    static int n;             // Number of bits used for representing a two's complement integer
+    static int  n,            // Number of bits used for representing a two's complement integer
+                M;
     static Array powersOfTwo; // Stores 2^0, 2^1, 2^2,..., 2^(n-1)
 
     // Initializes the Math library.
     function void init() {
+        let n = 16;
+
+        let powersOfTwo = Array.new(16);
+        let powersOfTwo[0] = 1;
+        let powersOfTwo[1] = 2;
+        let powersOfTwo[2] = 4;
+        let powersOfTwo[3] = 8;
+        let powersOfTwo[4] = 16;
+        let powersOfTwo[5] = 32;
+        let powersOfTwo[6] = 64;
+        let powersOfTwo[7] = 128;
+        let powersOfTwo[8] = 256;
+        let powersOfTwo[9] = 512;
+        let powersOfTwo[10] = 1024;
+        let powersOfTwo[11] = 2048;
+        let powersOfTwo[12] = 4096;
+        let powersOfTwo[13] = 8192;
+        let powersOfTwo[14] = 16384;
+        let powersOfTwo[15] = powersOfTwo[14] + powersOfTwo[14];
+
+        return;
     }
 
     /** Returns the product of x and y. 
@@ -22,6 +44,35 @@ class Math {
      *  in an expression, it handles it by invoking this method. 
      *  Thus, in Jack, x * y and Math.multiply(x,y) return the same value. */
     function int multiply(int x, int y) {
+        var int sum, shiftedx, i;
+
+        let sum = 0;
+        let shiftedx = x;
+        let i = 0;
+        while (i < n) {
+            if (Math.bit(y, i)) {
+                let sum = sum + shiftedx;
+            }
+            
+            let shiftedx = shiftedx + shiftedx;
+            let i = i + 1;
+        }
+
+        return sum;
+    }
+
+    /**
+     * Helper function to extract individual bits from a number
+     */
+    function boolean bit(int x, int i) {
+        var boolean result;
+
+        let result = false;
+        if ((x & powersOfTwo[i]) = powersOfTwo[i]) {
+            let result = true;
+        }
+
+        return result;
     }
 
     /** Returns the integer part of x / y.
@@ -29,21 +80,84 @@ class Math {
      *  an an expression, it handles it by invoking this method.
      *  Thus, x/y and Math.divide(x,y) return the same value. */
     function int divide(int x, int y) {
+        var int q, absX, absY;
+        var boolean isNegX, isNegY, negResult;
+
+        let absX = Math.abs(x);
+        let absY = Math.abs(y);
+
+        let isNegX = ~(x = absX);
+        let isNegY = ~(y = absY);
+
+        let negResult = false;
+        if ((isNegX | isNegY) & ~(isNegX & isNegY)) {
+            let negResult = true;
+        }
+
+        if ((absY > absX) | ((absY + absY) < 0)) {
+            let M = 0;
+            return 0;
+        }
+
+        let q = Math.divide(absX, (absY + absY));
+
+        if ((absX - M) < absY) {
+            if (negResult) {
+                return -(q + q);
+            } else {
+                return q + q;
+            }
+        } else {
+            let M = M + absY;
+            if (negResult) {
+                return -(q + q + 1);
+            } else {
+                return q + q + 1;
+            }
+        }
     }
 
     /** Returns the integer part of the square root of x. */
     function int sqrt(int x) {
+        var int y, j, probe;
+
+        let y = 0;
+        let j = (n/2 - 1);
+        while (~(j < 0)) {
+            let probe = y + powersOfTwo[j];
+            if (~(x < (probe * probe)) & ((probe * probe) > 0)) {
+                let y = probe;
+            }
+            let j = j - 1;
+        }
+
+        return y;
     }
 
     /** Returns the greater value. */
     function int max(int a, int b) {
+        if (a > b) {
+            return a;
+        } else {
+            return b;
+        }
     }
 
     /** Returns the smaller value. */
     function int min(int a, int b) {
+        if (a < b) {
+            return a;
+        } else {
+            return b;
+        }
     }
 
     /** Returns the absolute value of x. */
     function int abs(int x) {
+        if (x < 0) {
+            return -x;
+        } else {
+            return x;
+        }
     }
 }
