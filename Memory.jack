@@ -48,6 +48,7 @@ class Memory {
      *  a reference to its base address. */
     function Array alloc(int size) {
         var Array targetSegment, block;
+        var int i, end;
 
         let targetSegment = freeList;
 
@@ -75,6 +76,13 @@ class Memory {
         // set new object's metadata
         let block[-1] = size;
         let block[-2] = null;
+
+        // reset new object's memory
+        let i = block;
+        let end = block + size;
+        while (i < block) {
+            let block[i] = null;
+        }
 
         // adjust segment size
         let targetSegment[1] = targetSegment[1] - (size + 2);
