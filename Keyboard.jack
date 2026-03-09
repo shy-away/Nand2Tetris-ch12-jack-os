@@ -9,6 +9,7 @@ class Keyboard {
 
     /** Initializes the keyboard. */
     function void init() {
+        return;
     } 
 
     /**
@@ -32,18 +33,84 @@ class Keyboard {
      * F1 - F12 = 141 - 152
      */
     function char keyPressed() {
+        return Memory.peek(24576);
     }
 
     /**	Waits until a key is pressed on the keyboard and released,
      *  then echoes the key to the screen, and returns the character 
      *  of the pressed key. */
     function char readChar() {
+        var char key;
+
+        do Output.printChar(0); // cursor
+        do Output.backSpace();  // move back
+
+        let key = 0;
+        while (key = 0) {
+            let key = Keyboard.keyPressed();
+        }
+
+        while (~(Keyboard.keyPressed() = 0)) {
+            // wait for key to be released
+        }
+
+        do Output.printChar(key);
+
+        return key;
     }
 
     /**	Displays the message on the screen, reads from the keyboard the entered
      *  text until a newline character is detected, echoes the text to the screen,
      *  and returns its value. Also handles user backspaces. */
     function String readLine(String message) {
+        var char key;
+        var String s;
+
+        do Output.printString(message);
+
+        let s = String.new(64); // max length for a row
+
+        let key = 0;
+        while (
+            ~(key = 128) // newline
+        ) {
+            // read a character
+            let key = Keyboard.readChar();
+
+            // if backspace, remove a character and backspace on screen
+            if (key = 129) {
+                if (s.length() > 0) {
+                    // backspace, and there are characters to erase
+                    do s.eraseLastChar();
+
+                    do Output.backSpace();  // erase movement from earlier Keyboard.readChar()
+                    do Output.backSpace();  // erase cursor
+
+                    // recheck length (s.eraseLastChar could have lowered it to 0)
+                    if (s.length() > 0) {
+                        do Output.backSpace();  // erase previous letter
+                        // redraw last letter
+                        do Output.printChar(s.charAt(s.length() - 1));
+                    }
+                } else {
+                    // backspace, no characters to erase
+                    do Output.backSpace();  // to erase the written backspace from Keyboard.readChar()
+                }
+            } else {
+                // not backspace
+                if (~(key = 128)) {
+                    // not newline
+                    // insert into string
+                    do s.appendChar(key);
+                } else {
+                    // newline -- do nothing (the loop will exit)
+                }
+            }
+        }
+
+        do Output.println();
+
+        return s;
     }   
 
     /** Displays the message on the screen, reads from the keyboard the entered
@@ -51,5 +118,84 @@ class Keyboard {
      *  and returns its integer value (until the first non-digit character in the
      *  entered text is detected). Also handles user backspaces. */
     function int readInt(String message) {
+        var char key;
+        var Array digits;
+        var int i, j, result;
+        var boolean endLoop;
+
+        do Output.printString(message);
+
+        let digits = Array.new(64);     // max length for a row
+        let i = 0;                      // index in digits array
+
+        let endLoop = false;            // flag to end loop (when encountering non-digit chars)
+        let key = 0;
+        while (
+            ~(key = 128) &  // newline
+            ~(endLoop)
+        ) {
+            // read a character
+            let key = Keyboard.readChar();
+
+            // if backspace, remove a digit and backspace on screen
+            if (key = 129) {
+                if (i > 0) {
+                    // backspace, with digits to erase
+                    let i = i - 1;
+
+                    do Output.backSpace();  // erase movement from earlier Keyboard.readChar()
+                    do Output.backSpace();  // erase cursor
+                    
+                    // recheck length
+                    if (i > 0) {
+                        do Output.backSpace();  // erase previous digit
+                        // redraw last digit
+                        do Output.printChar(digits[i - 1]);
+                    }
+                } else {
+                    // backspace, no digits to erase
+                    do Output.backSpace();  // to erase the written backspace from Keyboard.readChar()
+                }
+            } else {
+                // not backspace
+                if (~(key = 128)) {
+                    // not newline
+                    // is this a numeric character (or negative sign)?
+                    if (
+                        ((key > 47) & (key < 58)) |     // 0 to 9
+                        ((i < 1) & (key = 45))          // `-` at beginning of number
+                    ) {
+                        let digits[i] = key;
+                        let i = i + 1;
+                    } else {
+                        // non-digit non-negation character
+                        let endLoop = true;
+                    }
+                } else {
+                    // newline -- do nothing (the loop will exit)
+                }
+            }
+        }
+
+        do Output.println();
+
+        // process resulting array
+        let result = 0;     // result accumulator
+        let i = i - 1;      // array index
+        let j = 1;          // place value multiplier
+        while (i > -1) {
+            // if hyphen, negate result
+            if (digits[i] = 45) {
+                let result = -result;
+            } else {
+                // otherwise, build result
+                let result = result + ((digits[i] - 48) * j);
+            }
+
+            let j = j * 10;
+            let i = i - 1;
+        }
+
+        return result;
     }
 }
